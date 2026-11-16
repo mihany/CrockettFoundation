@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Newsreader, Karla } from "next/font/google";
 import { getAboutContent, getSiteSettings } from "@/content";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -19,6 +19,12 @@ const karla = Karla({
   variable: "--font-karla",
   subsets: ["latin"],
 });
+
+// Colors the browser UI (Android Chrome's address bar, iOS Safari's status
+// area) to match the white site header, so the bar blends into the page.
+export const viewport: Viewport = {
+  themeColor: "#ffffff",
+};
 
 // Site-wide metadata defaults, read from content. Individual pages add their
 // own title, description, canonical URL and share card via pageMetadata()

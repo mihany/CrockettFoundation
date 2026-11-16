@@ -1,6 +1,10 @@
 import type {
   Event,
   EventAttendanceMode,
+  Opening,
+  OpeningStatus,
+  OpeningType,
+  OpeningWorkMode,
   Program,
   ProgramCategory,
   ProgramStatus,
@@ -157,4 +161,67 @@ export async function fetchProgramBySlug(slug: string): Promise<Program | null> 
     { slug },
   );
   return result ? toProgram(result) : null;
+}
+
+const OPENING_PROJECTION = `{
+  "id": _id,
+  title,
+  type,
+  status,
+  description,
+  timeCommitment,
+  workMode,
+  location,
+  postedDate,
+  closingDate,
+  applicationEmail,
+  additionalApplicationEmails,
+  order
+}`;
+
+interface OpeningResult {
+  id: string;
+  title: string;
+  type: OpeningType;
+  status: OpeningStatus;
+  description: string;
+  timeCommitment: string | null;
+  workMode: OpeningWorkMode | null;
+  location: string | null;
+  postedDate: string;
+  closingDate: string | null;
+  applicationEmail: string;
+  additionalApplicationEmails: string[] | null;
+  order: number | null;
+}
+
+function toOpening(result: OpeningResult): Opening {
+  return {
+    id: result.id,
+    title: result.title,
+    type: result.type,
+    status: result.status,
+    // The Studio field is one multi-line text box; a blank line starts a new paragraph.
+    description: result.description
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean),
+    timeCommitment: result.timeCommitment,
+    workMode: result.workMode ?? "remote",
+    location: result.location,
+    postedDate: result.postedDate,
+    closingDate: result.closingDate,
+    applicationEmail: result.applicationEmail,
+    additionalApplicationEmails: result.additionalApplicationEmails ?? [],
+    order: result.order ?? 100,
+  };
+}
+
+export async function fetchOpenings(): Promise<Opening[]> {
+  // Drafts are excluded: the unauthenticated client only sees published
+  // documents, and the id check keeps that true if a token is ever added.
+  const results = await client.fetch<OpeningResult[]>(
+    `*[_type == "opening" && !(_id in path("drafts.**")) && defined(title) && defined(applicationEmail)] | order(order asc, postedDate desc) ${OPENING_PROJECTION}`,
+  );
+  return results.map(toOpening);
 }

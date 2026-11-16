@@ -15,12 +15,9 @@ export const partnerContent: PartnerContent = {
       "Apply for a student internship to help advance the mission of The Crockett Foundation.",
     commitment:
       "Internships are completed on a semester (Fall/Spring) basis and require at least 4–6 hours a week.",
-    rolesHeading: "Available internships",
-    roles: ["Media Specialist – Interview Conductor", "Media Specialist – Social Media Manager"],
     applyHeading: "How to apply",
-    applyIntro: "Email your application to the address below. Your email should contain:",
+    applyIntro: "Email your application to the address shown on the opening. Your email should contain:",
     requiredFields: ["Applicant’s first and last name", "Semester", "Major", "Resume"],
-    applyEmail: "info@crockettfoundationdc.org",
   },
   donateHeading: "Donate",
   donateBody:
@@ -29,5 +26,5 @@ export const partnerContent: PartnerContent = {
   partnershipHeading: "Community Partnerships", // draft — pending review
   partnershipBody:
     "We welcome partnerships with schools, employers, and community organizations that share our commitment to expanding access to global education.", // draft — pending review
-  contactEmail: "info@crockettfoundationdc.org",
+  contactEmail: "omar@crockettfoundationdc.org",
 };

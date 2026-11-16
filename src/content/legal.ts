@@ -12,7 +12,7 @@ export const legalPages: LegalPage[] = [
     slug: "privacy",
     title: "Privacy Policy",
     body: [
-      "In the meantime, if you have questions about how your information is collected or used, please contact us at info@crockettfoundationdc.org.",
+      "In the meantime, if you have questions about how your information is collected or used, please contact us at omar@crockettfoundationdc.org.",
     ],
   },
 ];

@@ -11,7 +11,11 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const nextConfig: NextConfig = {
   // Static export: GitHub Pages only serves static files. No API routes,
   // server actions, middleware, ISR, or runtime image optimization.
-  output: "export",
+  // Production builds only: in `next dev`, export mode rejects any Studio URL
+  // that generateStaticParams doesn't list (e.g. /studio/structure/opening;<id>,
+  // which the Studio navigates to whenever a document is opened). Deployed, such
+  // URLs are covered by the 404 redirect (see StudioRedirect).
+  output: process.env.NODE_ENV === "production" ? "export" : undefined,
 
   basePath,
   assetPrefix: basePath,

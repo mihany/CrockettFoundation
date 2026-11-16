@@ -130,13 +130,36 @@ export interface InternshipsContent {
   intro: string;
   /** Time commitment and semester rules, shown as a standalone sentence. */
   commitment: string;
-  rolesHeading: string;
-  roles: string[];
   applyHeading: string;
   applyIntro: string;
   /** Fields the applicant's email must contain, in display order. */
   requiredFields: string[];
-  applyEmail: string;
+}
+
+export type OpeningType = "internship" | "volunteer" | "staff" | "other";
+export type OpeningStatus = "open" | "coming-soon" | "closed";
+export type OpeningWorkMode = "in-person" | "remote" | "hybrid";
+
+export interface Opening {
+  id: string;
+  title: string;
+  type: OpeningType;
+  status: OpeningStatus;
+  /** Body copy, one entry per paragraph. */
+  description: string[];
+  timeCommitment: string | null;
+  workMode: OpeningWorkMode;
+  /** Null for remote openings without a base location. */
+  location: string | null;
+  /** ISO calendar date (YYYY-MM-DD). */
+  postedDate: string;
+  /** ISO calendar date (YYYY-MM-DD). Null when there is no deadline. */
+  closingDate: string | null;
+  /** Where applicants send their CV. */
+  applicationEmail: string;
+  /** Extra recipients, copied on the application email. */
+  additionalApplicationEmails: string[];
+  order: number;
 }
 
 export interface PartnerContent {

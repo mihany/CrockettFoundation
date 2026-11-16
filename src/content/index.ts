@@ -13,6 +13,7 @@ import type {
   TeamMember,
   Program,
   Event,
+  Opening,
   PartnerContent,
   LegalPage,
   PageIntro,
@@ -29,6 +30,7 @@ import { splitEvents } from "@/lib/events";
 import {
   fetchEvents,
   fetchEventBySlug,
+  fetchOpenings,
   fetchPrograms,
   fetchProgramBySlug,
 } from "@/sanity/queries";
@@ -85,6 +87,10 @@ export async function getEventBySlug(slug: string): Promise<Event | null> {
 export async function getNextUpcomingEvent(): Promise<Event | null> {
   const { upcoming } = splitEvents(await getEvents());
   return upcoming[0] ?? null;
+}
+
+export async function getOpenings(): Promise<Opening[]> {
+  return fetchOpenings();
 }
 
 export async function getPartnerContent(): Promise<PartnerContent> {

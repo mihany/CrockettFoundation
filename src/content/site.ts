@@ -11,7 +11,7 @@ import type { SiteSettings } from "./types";
 export const siteSettings: SiteSettings = {
   orgName: "The Crockett Foundation",
   tagline: "Removing financial barriers to global education.", // draft — pending review
-  contactEmail: "info@crockettfoundationdc.org",
+  contactEmail: "omar@crockettfoundationdc.org",
   ein: null,
   socialLinks: [],
   // PayPal hosted donate link, e.g. "https://www.paypal.com/donate/?hosted_button_id=XXXX".

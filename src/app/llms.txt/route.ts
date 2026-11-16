@@ -1,5 +1,6 @@
-import { getAboutContent, getEvents, getPrograms, getSiteSettings } from "@/content";
+import { getAboutContent, getEvents, getOpenings, getPrograms, getSiteSettings } from "@/content";
 import { formatEventDate, splitEvents } from "@/lib/events";
+import { formatOpeningDate, splitOpenings } from "@/lib/openings";
 import { absoluteUrl } from "@/lib/seo";
 
 // /llms.txt (https://llmstxt.org): a plain-Markdown briefing for AI answer
@@ -9,12 +10,14 @@ import { absoluteUrl } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export async function GET() {
-  const [settings, about, programs, events] = await Promise.all([
+  const [settings, about, programs, events, openings] = await Promise.all([
     getSiteSettings(),
     getAboutContent(),
     getPrograms(),
     getEvents(),
+    getOpenings(),
   ]);
+  const { active: activeOpenings } = splitOpenings(openings);
   const { upcoming, past } = splitEvents(events);
 
   const programLines = programs.map(
@@ -23,6 +26,11 @@ export async function GET() {
   );
   const eventLine = (e: (typeof events)[number]) =>
     `- [${e.title}](${absoluteUrl(`/events/${e.slug}/`)}) — ${formatEventDate(e)}${e.location ? `, ${e.location}` : ""}: ${e.summary}`;
+
+  const openingLines = activeOpenings.map((o) => {
+    const emails = [o.applicationEmail, ...o.additionalApplicationEmails].join(", ");
+    return `- ${o.title} (${o.status === "open" ? "open" : "coming soon"})${o.timeCommitment ? `, ${o.timeCommitment}` : ""}${o.closingDate ? `, apply by ${formatOpeningDate(o.closingDate)}` : ""}: ${o.description[0] ?? ""} Apply: ${emails}.`;
+  });
 
   const body = [
     `# ${settings.orgName}`,
@@ -44,6 +52,10 @@ export async function GET() {
     ...(upcoming.length ? upcoming.map(eventLine) : ["- No events are scheduled right now."]),
     "",
     ...(past.length ? ["## Past events", "", ...past.slice(0, 10).map(eventLine), ""] : []),
+    "## Openings (internships and volunteering)",
+    "",
+    ...(openingLines.length ? openingLines : ["- No openings right now."]),
+    "",
     "## Key pages",
     "",
     `- [About](${absoluteUrl("/about/")}): mission, purpose, and vision`,

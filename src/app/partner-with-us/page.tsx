@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
-import { getPartnerContent } from "@/content";
+import { getOpenings, getPartnerContent } from "@/content";
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { DonateBlock } from "@/components/DonateBlock";
-import { pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { OpeningCard } from "@/components/OpeningCard";
+import { ClosedOpenings } from "@/components/ClosedOpenings";
+import { splitOpenings } from "@/lib/openings";
+import { jobPostingJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const partner = await getPartnerContent();
@@ -15,18 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PartnerWithUsPage() {
-  const partner = await getPartnerContent();
+  const [partner, openings] = await Promise.all([getPartnerContent(), getOpenings()]);
   const { internships } = partner;
-
-  // Pre-fills the application email so applicants see exactly what to include.
-  const applyHref = `mailto:${internships.applyEmail}?subject=${encodeURIComponent(
-    "Internship application",
-  )}&body=${encodeURIComponent(
-    internships.requiredFields.map((field) => `${field}:`).join("\n\n"),
-  )}`;
+  const { active, closed } = splitOpenings(openings);
+  const open = active.filter((opening) => opening.status === "open");
 
   return (
     <>
+      {/* Only live postings get JobPosting markup; coming-soon and closed ones don't. */}
+      {open.length > 0 && <JsonLd data={open.map(jobPostingJsonLd)} />}
       <section className="bg-white pt-16 pb-12 sm:pt-20 sm:pb-16">
         <Container>
           <h1 className="font-display text-4xl text-gold-deep sm:text-5xl">Partner with us</h1>
@@ -38,29 +39,41 @@ export default async function PartnerWithUsPage() {
         <p className="mt-4 max-w-[72ch] text-ink">{internships.intro}</p>
         <p className="mt-4 max-w-[72ch] text-ink">{internships.commitment}</p>
 
-        <h3 className="mt-8 font-display text-xl text-gold-deep">{internships.rolesHeading}</h3>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-ink marker:text-gold-accent">
-          {internships.roles.map((role) => (
-            <li key={role}>{role}</li>
-          ))}
-        </ul>
+        <h3 className="mt-8 font-display text-xl text-gold-deep">Current openings</h3>
+        {active.length > 0 ? (
+          <ul className="mt-6 flex flex-col gap-10">
+            {active.map((opening) => (
+              <li key={opening.id}>
+                <OpeningCard opening={opening} requiredFields={internships.requiredFields} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 max-w-[72ch] text-ink-muted">
+            No openings right now. Check back soon, or email us at{" "}
+            <a
+              href={`mailto:${partner.contactEmail}`}
+              className="text-gold-primary underline underline-offset-2"
+            >
+              {partner.contactEmail}
+            </a>
+            .
+          </p>
+        )}
 
-        <h3 className="mt-8 font-display text-xl text-gold-deep">{internships.applyHeading}</h3>
-        <p className="mt-3 max-w-[72ch] text-ink">{internships.applyIntro}</p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-ink marker:text-gold-accent">
-          {internships.requiredFields.map((field) => (
-            <li key={field}>{field}</li>
-          ))}
-        </ul>
-        <div className="mt-6">
-          <a
-            href={applyHref}
-            className="inline-block rounded-sm bg-gold-primary px-6 py-3 text-sm font-medium text-white hover:bg-gold-deep"
-          >
-            Apply by email
-          </a>
-          <p className="mt-3 text-sm text-ink-muted">{internships.applyEmail}</p>
-        </div>
+        {open.length > 0 && (
+          <>
+            <h3 className="mt-10 font-display text-xl text-gold-deep">{internships.applyHeading}</h3>
+            <p className="mt-3 max-w-[72ch] text-ink">{internships.applyIntro}</p>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-ink marker:text-gold-accent">
+              {internships.requiredFields.map((field) => (
+                <li key={field}>{field}</li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <ClosedOpenings closed={closed} requiredFields={internships.requiredFields} />
       </Section>
 
       <Section tone="cream" rule>

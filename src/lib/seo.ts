@@ -8,7 +8,7 @@
  * Graph, and Twitter card.
  */
 import type { Metadata } from "next";
-import type { Event, Program, SiteSettings } from "@/content/types";
+import type { Event, Opening, Program, SiteSettings } from "@/content/types";
 import { asset, SITE_URL } from "./site";
 
 /** The site-wide share image, rendered at build time by src/app/og-default.png/route.tsx. */
@@ -258,5 +258,79 @@ export function itemListJsonLd(name: string, urls: string[]): JsonLdObject {
       position: index + 1,
       url: absoluteUrl(url),
     })),
+  };
+}
+
+const EMPLOYMENT_TYPE = {
+  internship: "INTERN",
+  volunteer: "VOLUNTEER",
+  staff: "OTHER",
+  other: "OTHER",
+} as const;
+
+const escapeHtml = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** "Street, City, ST 20001" -> PostalAddress; falls back to the raw text as the locality. */
+function postalAddress(location: string): JsonLdObject {
+  const parts = location.split(",").map((part) => part.trim()).filter(Boolean);
+  const last = parts[parts.length - 1] ?? "";
+  const match = last.match(/^([A-Z]{2})(?:\s+(\d{5}(?:-\d{4})?))?$/);
+  if (parts.length >= 2 && match) {
+    return {
+      "@type": "PostalAddress",
+      ...(parts.length > 2 && { streetAddress: parts.slice(0, -2).join(", ") }),
+      addressLocality: parts[parts.length - 2],
+      addressRegion: match[1],
+      ...(match[2] && { postalCode: match[2] }),
+      addressCountry: "US",
+    };
+  }
+  return { "@type": "PostalAddress", addressLocality: location, addressCountry: "US" };
+}
+
+/**
+ * Only call this for openings that are currently open: Google asks for
+ * markup on live postings only. Pay is deliberately omitted — these roles are
+ * unpaid or unspecified, and baseSalary must never be invented.
+ */
+export function jobPostingJsonLd(opening: Opening): JsonLdObject {
+  const remote = opening.workMode === "remote";
+
+  return {
+    "@type": "JobPosting",
+    "@id": `${SITE_URL}/partner-with-us/#opening-${opening.id.replace(/[^A-Za-z0-9_-]/g, "")}`,
+    title: opening.title,
+    description: opening.description.map((p) => `<p>${escapeHtml(p)}</p>`).join(""),
+    datePosted: opening.postedDate,
+    ...(opening.closingDate && { validThrough: opening.closingDate }),
+    employmentType: EMPLOYMENT_TYPE[opening.type],
+    directApply: false,
+    url: absoluteUrl("/partner-with-us/"),
+    identifier: {
+      "@type": "PropertyValue",
+      name: "The Crockett Foundation",
+      value: opening.id,
+    },
+    hiringOrganization: {
+      "@type": "Organization",
+      "@id": ORGANIZATION_ID,
+      name: "The Crockett Foundation",
+      sameAs: `${SITE_URL}/`,
+      logo: absoluteUrl(DEFAULT_OG_IMAGE.url),
+    },
+    ...(remote
+      ? {
+          jobLocationType: "TELECOMMUTE",
+          applicantLocationRequirements: { "@type": "Country", name: "US" },
+        }
+      : opening.location && {
+          jobLocation: { "@type": "Place", address: postalAddress(opening.location) },
+        }),
+    applicationContact: {
+      "@type": "ContactPoint",
+      contactType: "applications",
+      email: opening.applicationEmail,
+    },
   };
 }
