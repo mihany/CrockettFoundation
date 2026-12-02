@@ -173,10 +173,19 @@ export interface PartnerContent {
   contactEmail: string;
 }
 
+export interface LegalSection {
+  heading: string;
+  paragraphs: string[];
+  /** Optional bulleted list rendered after the paragraphs. */
+  items?: string[];
+}
+
 export interface LegalPage {
   slug: string;
   title: string;
-  body: string[];
+  /** Human-readable "last updated" date shown under the page intro. */
+  lastUpdated: string;
+  sections: LegalSection[];
 }
 
 // Editorial prose for a page's top-of-page heading + lede — the kind of

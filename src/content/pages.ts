@@ -30,7 +30,8 @@ export const pageIntros: Record<PageKey, PageIntro> = {
       "Questions about our programs or how to get involved? Reach out using the form below, or email us directly — we typically respond within two to three business days.", // draft — pending review
   },
   privacy: {
-    heading: "Privacy policy",
-    intro: "This privacy policy is currently being drafted.",
+    heading: "Privacy Policy",
+    intro:
+      "The Crockett Foundation is committed to protecting your privacy. This policy explains what information we collect, how we use it, and the choices available to you.",
   },
 };
