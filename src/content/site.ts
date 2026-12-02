@@ -13,10 +13,13 @@ export const siteSettings: SiteSettings = {
   tagline: "Removing financial barriers to global education.", // draft — pending review
   contactEmail: "omar@crockettfoundationdc.org",
   ein: null,
-  socialLinks: [],
-  // PayPal hosted donate link, e.g. "https://www.paypal.com/donate/?hosted_button_id=XXXX".
+  socialLinks: [
+    { label: "Instagram", href: "https://www.instagram.com/crockettfoundationdc/" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/crockettfoundationdc/" },
+  ],
+  // PayPal hosted button RM66SK44W3WY6 (standalone payment page).
   // Drives the header Donate button and the Partner page's PayPal button.
-  donationUrl: null,
+  donationUrl: "https://www.paypal.com/ncp/payment/RM66SK44W3WY6",
   footerNote:
     "To limit financial barriers to global education by providing financial and educational assistance to underserved high school and college students.", // draft — pending review; reused verbatim from the home mission pull quote
 };
