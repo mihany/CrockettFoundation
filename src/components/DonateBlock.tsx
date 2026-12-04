@@ -18,11 +18,8 @@ export function DonateBlock({ donationUrl, contactEmail }: DonateBlockProps) {
           rel="noopener noreferrer"
           className="inline-block rounded-sm bg-gold-primary px-6 py-3 text-sm font-medium text-white hover:bg-gold-deep"
         >
-          Donate with PayPal
+          Donate Today!
         </a>
-        <p className="mt-3 text-sm text-ink-muted">
-          You’ll be taken to PayPal to complete your donation securely.
-        </p>
       </div>
     );
   }
