@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { getOpenings, getPartnerContent } from "@/content";
+import { getFaqs, getOpenings, getPartnerContent } from "@/content";
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { DonateBlock } from "@/components/DonateBlock";
+import { FaqSection } from "@/components/FaqSection";
 import { JsonLd } from "@/components/JsonLd";
 import { OpeningCard } from "@/components/OpeningCard";
 import { ClosedOpenings } from "@/components/ClosedOpenings";
@@ -19,7 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PartnerWithUsPage() {
-  const [partner, openings] = await Promise.all([getPartnerContent(), getOpenings()]);
+  const [partner, openings, faqs] = await Promise.all([
+    getPartnerContent(),
+    getOpenings(),
+    getFaqs(["whatIs", "location", "countries"]),
+  ]);
   const { internships } = partner;
   const { active, closed } = splitOpenings(openings);
   const open = active.filter((opening) => opening.status === "open");
@@ -88,6 +93,8 @@ export default async function PartnerWithUsPage() {
           <DonateBlock donationUrl={partner.donationUrl} contactEmail={partner.contactEmail} />
         </div>
       </Section>
+
+      <FaqSection faqs={faqs} />
 
       <Section tone="cream" rule>
         <h2 className="font-display text-2xl text-gold-deep">Contact</h2>

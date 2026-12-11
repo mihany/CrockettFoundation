@@ -173,6 +173,21 @@ export interface PartnerContent {
   contactEmail: string;
 }
 
+export type FaqId =
+  | "whatIs"
+  | "location"
+  | "eligibility"
+  | "graduate"
+  | "fee"
+  | "acceptance"
+  | "coverage"
+  | "countries";
+
+export interface Faq {
+  question: string;
+  answer: string;
+}
+
 export interface LegalSection {
   heading: string;
   paragraphs: string[];

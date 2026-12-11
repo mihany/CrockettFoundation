@@ -31,8 +31,6 @@ export const viewport: Viewport = {
 // (src/lib/seo.ts), which fills the `%s` template below.
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  // draft — pending review: "Washington, DC" is inferred from the domain name;
-  // confirm with the client. Location words help local and AI search.
   const description =
     "The Crockett Foundation is a Washington, DC nonprofit that removes the financial barriers keeping underserved high school and college students from studying abroad.";
   return {

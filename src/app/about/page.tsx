@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getAboutContent } from "@/content";
+import { getAboutContent, getFaqs } from "@/content";
 import { Container } from "@/components/Container";
 import { ContentImage } from "@/components/ContentImage";
 import { Section } from "@/components/Section";
-import { pageMetadata } from "@/lib/seo";
+import { FaqSection } from "@/components/FaqSection";
+import { JsonLd } from "@/components/JsonLd";
+import { faqPageJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await getAboutContent();
@@ -17,10 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const about = await getAboutContent();
+  const [about, faqs] = await Promise.all([
+    getAboutContent(),
+    getFaqs(["whatIs", "location"]),
+  ]);
 
   return (
     <>
+      <JsonLd data={faqPageJsonLd(faqs)} />
       <section className="bg-white pt-16 pb-12 sm:pt-20 sm:pb-16">
         <Container>
           <h1 className="font-display text-4xl text-gold-deep sm:text-5xl">About</h1>
@@ -51,6 +57,8 @@ export default async function AboutPage() {
           </Link>
         </p>
       </Section>
+
+      <FaqSection faqs={faqs} />
     </>
   );
 }

@@ -18,6 +18,8 @@ import type {
   LegalPage,
   PageIntro,
   PageKey,
+  Faq,
+  FaqId,
 } from "./types";
 import { siteSettings } from "./site";
 import { homeContent } from "./home";
@@ -26,6 +28,7 @@ import { teamMembers } from "./team";
 import { partnerContent } from "./partner";
 import { legalPages } from "./legal";
 import { pageIntros } from "./pages";
+import { faqs } from "./faqs";
 import { splitEvents } from "@/lib/events";
 import {
   fetchEvents,
@@ -103,4 +106,9 @@ export async function getLegalPage(slug: string): Promise<LegalPage | null> {
 
 export async function getPageIntro(key: PageKey): Promise<PageIntro> {
   return pageIntros[key];
+}
+
+/** The requested FAQs, in the order asked for. */
+export async function getFaqs(ids: FaqId[]): Promise<Faq[]> {
+  return ids.map((id) => faqs[id]);
 }

@@ -1,4 +1,4 @@
-import { getAboutContent, getEvents, getOpenings, getPrograms, getSiteSettings } from "@/content";
+import { getAboutContent, getEvents, getFaqs, getOpenings, getPrograms, getSiteSettings } from "@/content";
 import { formatEventDate, splitEvents } from "@/lib/events";
 import { formatOpeningDate, splitOpenings } from "@/lib/openings";
 import { absoluteUrl } from "@/lib/seo";
@@ -10,12 +10,13 @@ import { absoluteUrl } from "@/lib/seo";
 export const dynamic = "force-static";
 
 export async function GET() {
-  const [settings, about, programs, events, openings] = await Promise.all([
+  const [settings, about, programs, events, openings, faqs] = await Promise.all([
     getSiteSettings(),
     getAboutContent(),
     getPrograms(),
     getEvents(),
     getOpenings(),
+    getFaqs(["whatIs", "location", "eligibility", "graduate", "fee", "acceptance", "coverage", "countries"]),
   ]);
   const { active: activeOpenings } = splitOpenings(openings);
   const { upcoming, past } = splitEvents(events);
@@ -56,6 +57,9 @@ export async function GET() {
     "",
     ...(openingLines.length ? openingLines : ["- No openings right now."]),
     "",
+    "## Frequently asked questions",
+    "",
+    ...faqs.flatMap((faq) => [`### ${faq.question}`, "", faq.answer, ""]),
     "## Key pages",
     "",
     `- [About](${absoluteUrl("/about/")}): mission, purpose, and vision`,

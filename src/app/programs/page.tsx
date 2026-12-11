@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getPageIntro, getPrograms } from "@/content";
+import { getFaqs, getPageIntro, getPrograms } from "@/content";
 import { Container } from "@/components/Container";
 import { ContentImage } from "@/components/ContentImage";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbJsonLd, itemListJsonLd, pageMetadata } from "@/lib/seo";
+import { FaqSection } from "@/components/FaqSection";
+import { breadcrumbJsonLd, faqPageJsonLd, itemListJsonLd, pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageIntro = await getPageIntro("programs");
@@ -18,9 +19,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProgramsPage() {
-  const [pageIntro, programs] = await Promise.all([
+  const [pageIntro, programs, faqs] = await Promise.all([
     getPageIntro("programs"),
     getPrograms(),
+    getFaqs(["eligibility", "graduate", "fee", "acceptance", "coverage", "countries"]),
   ]);
   const sorted = [...programs].sort((a, b) => a.order - b.order);
 
@@ -28,6 +30,7 @@ export default async function ProgramsPage() {
     <>
       <JsonLd
         data={[
+          faqPageJsonLd(faqs),
           itemListJsonLd(
             "Crockett Foundation scholarships and programs",
             sorted.map((program) => `/programs/${program.slug}/`),
@@ -79,6 +82,8 @@ export default async function ProgramsPage() {
           ))}
         </ul>
       </Section>
+
+      <FaqSection faqs={faqs} tone="cream" />
     </>
   );
 }

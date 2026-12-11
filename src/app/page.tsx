@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  getFaqs,
   getFeaturedProgram,
   getHomeContent,
   getNextUpcomingEvent,
 } from "@/content";
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
+import { FaqSection } from "@/components/FaqSection";
 import { ContentImage } from "@/components/ContentImage";
 import { ProgramCard } from "@/components/ProgramCard";
 import { EventCard } from "@/components/EventCard";
@@ -16,10 +18,11 @@ import { EventCard } from "@/components/EventCard";
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default async function HomePage() {
-  const [home, featuredProgram, nextEvent] = await Promise.all([
+  const [home, featuredProgram, nextEvent, faqs] = await Promise.all([
     getHomeContent(),
     getFeaturedProgram(),
     getNextUpcomingEvent(),
+    getFaqs(["whatIs", "eligibility", "coverage"]),
   ]);
 
   return (
@@ -96,6 +99,8 @@ export default async function HomePage() {
           </div>
         </Section>
       )}
+
+      <FaqSection faqs={faqs} />
 
       <Section rule>
         <h2 className="font-display text-2xl text-gold-deep">{home.connectHeading}</h2>

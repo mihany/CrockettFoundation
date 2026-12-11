@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPrograms, getProgramBySlug } from "@/content";
+import { getFaqs, getPrograms, getProgramBySlug } from "@/content";
 import { Container } from "@/components/Container";
 import { ContentImage } from "@/components/ContentImage";
 import { Section } from "@/components/Section";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ProgramCard } from "@/components/ProgramCard";
 import { JsonLd } from "@/components/JsonLd";
+import { FaqSection } from "@/components/FaqSection";
 import { breadcrumbJsonLd, pageMetadata, programJsonLd } from "@/lib/seo";
 
 interface ProgramDetailPageProps {
@@ -48,6 +49,12 @@ export default async function ProgramDetailPage(props: ProgramDetailPageProps) {
 
   const allPrograms = await getPrograms();
   const related = allPrograms.filter((p) => p.slug !== program.slug);
+  // The scholarship answers don't apply to study abroad programs; the fee one does.
+  const faqs = await getFaqs(
+    program.category === "scholarship"
+      ? ["eligibility", "graduate", "fee", "acceptance", "coverage", "countries"]
+      : ["fee"],
+  );
 
   return (
     <>
@@ -136,6 +143,8 @@ export default async function ProgramDetailPage(props: ProgramDetailPageProps) {
           </div>
         </Section>
       )}
+
+      <FaqSection faqs={faqs} tone="cream" />
     </>
   );
 }

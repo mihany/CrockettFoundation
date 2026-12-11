@@ -8,7 +8,7 @@
  * Graph, and Twitter card.
  */
 import type { Metadata } from "next";
-import type { Event, Opening, Program, SiteSettings } from "@/content/types";
+import type { Event, Faq, Opening, Program, SiteSettings } from "@/content/types";
 import { asset, SITE_URL } from "./site";
 
 /** The site-wide share image, rendered at build time by src/app/og-default.png/route.tsx. */
@@ -150,6 +150,21 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]): JsonL
       position: index + 1,
       name: item.name,
       item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+/**
+ * Mark each question up on one page only, even when several pages show it:
+ * search engines ask that repeated FAQs carry markup once.
+ */
+export function faqPageJsonLd(faqs: Faq[]): JsonLdObject {
+  return {
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
   };
 }

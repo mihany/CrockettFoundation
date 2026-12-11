@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { getPageIntro, getSiteSettings } from "@/content";
+import { getFaqs, getPageIntro, getSiteSettings } from "@/content";
 import { CONTACT_FORM_URL } from "@/lib/site";
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
+import { FaqSection } from "@/components/FaqSection";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,9 +16,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [pageIntro, settings] = await Promise.all([
+  const [pageIntro, settings, faqs] = await Promise.all([
     getPageIntro("contact"),
     getSiteSettings(),
+    getFaqs(["eligibility", "graduate", "fee", "acceptance"]),
   ]);
 
   return (
@@ -52,6 +54,8 @@ export default async function ContactPage() {
           </a>
         </p>
       </Section>
+
+      <FaqSection faqs={faqs} tone="cream" />
     </>
   );
 }
